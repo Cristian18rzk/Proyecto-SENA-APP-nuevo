@@ -1,0 +1,283 @@
+{% extends "master.html" %}
+
+{% block title %}Agregar Programa - SENA APP{% endblock %}
+
+{% block content %}
+
+<style>
+    /* --- Estilos Generales y Colores --- */
+    :root {
+        --sena-green: #39a900;
+        --sena-dark: #1b4d00;
+        --bg-color: #f4f6f9;
+        --text-main: #212529;
+        --text-secondary: #6c757d;
+    }
+
+    body { background-color: var(--bg-color); }
+
+    /* --- Contenedor Principal (Tarjeta) --- */
+    .form-card {
+        background: white;
+        padding: 40px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        margin: 30px auto;
+        max-width: 950px; /* Ancho cómodo para el formulario de programas */
+        border-radius: 8px;
+        border: 1px solid #e0e0e0;
+    }
+
+    /* --- Encabezado --- */
+    .form-header { margin-bottom: 30px; }
+    .form-title { font-size: 1.8rem; font-weight: 800; color: var(--text-main); margin: 0; }
+    .form-subtitle { color: var(--text-secondary); font-size: 0.95rem; margin-top: 5px; }
+
+    /* --- Títulos de Sección con barra verde vertical (como en las imágenes) --- */
+    .section-title {
+        font-size: 0.95rem; 
+        color: var(--sena-dark); 
+        font-weight: 700;
+        text-transform: uppercase; 
+        margin-bottom: 20px; 
+        margin-top: 25px;
+        border-left: 4px solid var(--sena-green); /* Barra verde SENA */
+        padding-left: 10px;
+        display: flex;
+        align-items: center;
+        background-color: #f8fafc;
+        padding: 10px 10px 10px 10px;
+        border-radius: 0 4px 4px 0;
+    }
+
+    /* --- Grid para los campos --- */
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-bottom: 15px;
+    }
+    .full-width { grid-column: span 2; }
+    .form-group { display: flex; flex-direction: column; }
+
+    /* --- Estilos de los Inputs --- */
+    .form-label {
+        font-weight: 700; 
+        color: #495057; 
+        margin-bottom: 8px; 
+        font-size: 0.85rem;
+        display: block; /* Asegura que la etiqueta esté en su propia línea */
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 10px 15px;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        font-size: 0.95rem;
+        background-color: #f8f9fa;
+        transition: all 0.2s ease-in-out;
+        box-sizing: border-box;
+    }
+
+    .form-control:focus {
+        background-color: #fff;
+        border-color: var(--sena-green);
+        outline: 0;
+        box-shadow: 0 0 0 0.2rem rgba(57, 169, 0, 0.25);
+    }
+    
+    /* Estilos específicos para Textarea (como Descripción/Perfil) */
+    textarea { height: 120px; resize: vertical; }
+
+    /* --- Botones alineados a la derecha --- */
+    .btn-container {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 40px;
+        padding-top: 20px;
+        border-top: 1px solid #dee2e6;
+    }
+
+    .btn-custom {
+        padding: 10px 24px;
+        border-radius: 4px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-transform: uppercase;
+        border: none;
+        transition: background-color 0.2s;
+    }
+
+    .btn-cancel {
+        background-color: #e9ecef;
+        color: #495057;
+    }
+    .btn-cancel:hover { background-color: #dde0e3; color: #212529; }
+
+    .btn-save {
+        background-color: var(--sena-green); /* Verde SENA */
+        color: white;
+    }
+    .btn-save:hover { background-color: var(--sena-dark); }
+
+    /* Estilo para los errores del formulario */
+    .errorlist { 
+        list-style: none; padding: 0; margin-top: 5px; 
+        color: #dc3545; font-size: 0.8rem; font-weight: 600;
+    }
+</style>
+
+<div class="container-fluid" style="padding-top: 30px; padding-bottom: 30px;">
+    
+    <div class="form-card">
+        <div class="form-header">
+            <h1 class="form-title">Agregar Nuevo Programa</h1>
+            <p class="form-subtitle">Registre los detalles técnicos y curriculares del programa de formación.</p>
+        </div>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+                {% for error in form.non_field_errors %}
+                    {{ error }}
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="section-title">Información Básica</div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">{{ form.nombre.label }} *</label>
+                    {{ form.nombre }}
+                    {{ form.nombre.errors }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">{{ form.codigo.label }} *</label>
+                    {{ form.codigo }}
+                    {{ form.codigo.errors }}
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">{{ form.nivel_formacion.label }} *</label>
+                    {{ form.nivel_formacion }}
+                    {{ form.nivel_formacion.errors }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">{{ form.modalidad.label }}</label>
+                    {{ form.modalidad }}
+                    {{ form.modalidad.errors }}
+                </div>
+            </div>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">{{ form.duracion_meses.label }}</label>
+                    {{ form.duracion_meses }}
+                    {{ form.duracion_meses.errors }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">{{ form.duracion_horas.label }}</label>
+                    {{ form.duracion_horas }}
+                    {{ form.duracion_horas.errors }}
+                </div>
+            </div>
+
+            <div class="section-title">Ubicación y Gestión</div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">{{ form.regional.label }}</label>
+                    {{ form.regional }}
+                    {{ form.regional.errors }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">{{ form.centro_formacion.label }}</label>
+                    {{ form.centro_formacion }}
+                    {{ form.centro_formacion.errors }}
+                </div>
+            </div>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">{{ form.estado.label }}</label>
+                    {{ form.estado }}
+                    {{ form.estado.errors }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">{{ form.fecha_registro.label }}</label>
+                    {{ form.fecha_registro }}
+                    {{ form.fecha_registro.errors }}
+                </div>
+            </div>
+
+
+            <div class="section-title">Detalles Curriculares</div>
+            
+            <div class="form-group full-width">
+                <label class="form-label">{{ form.descripcion.label }}</label>
+                {{ form.descripcion }}
+                {{ form.descripcion.errors }}
+            </div>
+
+            <div class="form-group full-width">
+                <label class="form-label">{{ form.competencias.label }}</label>
+                {{ form.competencias }}
+                {{ form.competencias.errors }}
+            </div>
+            
+            <div class="form-group full-width">
+                <label class="form-label">{{ form.perfil_egreso.label }}</label>
+                {{ form.perfil_egreso }}
+                {{ form.perfil_egreso.errors }}
+            </div>
+            
+            <div class="form-group full-width">
+                <label class="form-label">{{ form.requisitos_ingreso.label }}</label>
+                {{ form.requisitos_ingreso }}
+                {{ form.requisitos_ingreso.errors }}
+            </div>
+
+
+            <div class="btn-container">
+                <a href="/programas" class="btn-custom btn-cancel">
+                    CANCELAR
+                </a>
+                <button type="submit" class="btn-custom btn-save">
+                    GUARDAR PROGRAMA
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<script>
+    // Script para asegurar que todos los inputs tengan la clase de estilo correcta
+    document.addEventListener('DOMContentLoaded', function() {
+        var inputs = document.querySelectorAll('input, select, textarea');
+        inputs.forEach(function(input) {
+            // Excluimos checkboxes y otros tipos especiales si fuera necesario
+            if (input.type !== 'checkbox' && input.type !== 'radio' && !input.classList.contains('form-control')) {
+                 input.classList.add('form-control');
+            }
+        });
+        
+        // Estilo especial para la etiqueta de error (si usas {{ form.campo.errors }})
+        document.querySelectorAll('.errorlist').forEach(list => {
+            list.previousElementSibling.classList.add('is-invalid'); // Puedes añadir una clase al input anterior
+        });
+    });
+</script>
+
+{% endblock %}

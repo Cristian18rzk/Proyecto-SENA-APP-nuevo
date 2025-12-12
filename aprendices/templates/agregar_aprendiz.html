@@ -1,0 +1,182 @@
+{% extends "master.html" %}
+
+{% block title %}Registrar Aprendiz - SENA APP{% endblock %}
+
+{% block content %}
+
+<style>
+    /* --- Contenedor Principal --- */
+    .form-card {
+        background: white;
+        padding: 40px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        margin: 30px auto;
+        max-width: 900px; /* Un poco más ancho para las 2 columnas */
+        border-radius: 12px;
+        border: 1px solid #eaeaea;
+    }
+
+    /* --- Encabezado --- */
+    .form-header {
+        margin-bottom: 30px;
+        border-bottom: 2px solid #f0f0f0;
+        padding-bottom: 20px;
+        display: flex; align-items: center; justify-content: space-between;
+    }
+    .form-title {
+        font-size: 1.8rem; font-weight: 800; color: #1a1a1a; margin: 0;
+        letter-spacing: -0.5px;
+    }
+    .form-subtitle { color: #666; font-size: 0.9rem; margin-top: 5px; }
+
+    /* --- SECCIONES DEL FORMULARIO (GRID) --- */
+    .form-section-title {
+        font-size: 1rem; color: #00324D; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.5px;
+        margin-bottom: 15px; margin-top: 10px;
+        border-left: 4px solid #39a900; padding-left: 10px;
+    }
+
+    /* Grid para 2 columnas */
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr; /* Dos columnas iguales */
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    /* El apartado de programa ocupará todo el ancho para destacar */
+    .full-width { grid-column: span 2; }
+
+    /* Estilos de los Inputs */
+    .form-group { display: flex; flex-direction: column; }
+    
+    .form-label {
+        font-weight: 600; color: #444; margin-bottom: 8px; font-size: 0.9rem;
+    }
+
+    /* Inputs generales */
+    .form-control {
+        padding: 12px 15px; border: 2px solid #e9ecef; border-radius: 8px;
+        font-size: 1rem; color: #333; background-color: #f8f9fa;
+        transition: all 0.3s ease;
+    }
+    .form-control:focus {
+        border-color: #39a900; background-color: white; outline: none;
+        box-shadow: 0 0 0 4px rgba(57, 169, 0, 0.1);
+    }
+
+    /* --- ESTILO ESPECIAL PARA EL SELECT DE PROGRAMA --- */
+    select.form-control {
+        background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2339a900%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+        background-repeat: no-repeat;
+        background-position: right 15px top 50%;
+        background-size: 12px auto;
+        appearance: none; /* Quitar estilo por defecto del navegador */
+        cursor: pointer;
+        font-weight: 600;
+        color: #00324D; /* Color azul SENA para el texto */
+    }
+
+    /* --- BOTONES --- */
+    .btn-row {
+        display: flex; justify-content: flex-end; gap: 15px;
+        margin-top: 20px; padding-top: 20px; border-top: 1px solid #eee;
+    }
+    .btn-custom {
+        padding: 12px 30px; border-radius: 8px; font-weight: 700; cursor: pointer;
+        text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+        border: none; transition: transform 0.2s; text-transform: uppercase; font-size: 0.9rem;
+    }
+    .btn-save { background-color: #39a900; color: white; box-shadow: 0 4px 6px rgba(57,169,0,0.2); }
+    .btn-save:hover { background-color: #2e8b00; transform: translateY(-2px); }
+    
+    .btn-cancel { background-color: #e9ecef; color: #555; }
+    .btn-cancel:hover { background-color: #dde0e3; color: #333; }
+
+    /* Mensajes de error */
+    .error-list { color: #dc3545; font-size: 0.8rem; margin-top: 5px; list-style: none; padding: 0; }
+</style>
+
+<div style="padding: 40px 20px; background-color: #eaeff2; min-height: 100vh;">
+
+    <div class="form-card">
+        <div class="form-header">
+            <div>
+                <h1 class="form-title">Nuevo Aprendiz</h1>
+                <p class="form-subtitle">Complete la información para registrar un usuario en el sistema.</p>
+            </div>
+            <div style="font-size: 2.5rem; color: #39a900; opacity: 0.8;">
+                <i class="bi bi-person-plus-fill"></i>
+            </div>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="form-section-title">Información Personal</div>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">Nombres *</label>
+                    {{ form.nombre }} 
+                    {% if form.nombre.errors %}<ul class="error-list">{{ form.nombre.errors }}</ul>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Apellidos *</label>
+                    {{ form.apellido }}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Documento de Identidad *</label>
+                    {{ form.documento_identidad }}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Fecha de Nacimiento</label>
+                    {{ form.fecha_nacimiento }}
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">Teléfono / Celular</label>
+                    {{ form.telefono }}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Correo Electrónico</label>
+                    {{ form.email }}
+                </div>
+
+                <div class="form-group full-width">
+                    <label class="form-label">Ciudad de Residencia</label>
+                    {{ form.ciudad }}
+                </div>
+                
+            </div>
+            <div class="btn-row">
+                <a href="{% url 'aprendices:aprendices' %}" class="btn-custom btn-cancel">
+                    <i class="bi bi-x-lg"></i> Cancelar
+                </a>
+                <button type="submit" class="btn-custom btn-save">
+                    <i class="bi bi-save"></i> Guardar Registro
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<script>
+    // Script pequeño para añadir clases CSS a los inputs de Django automáticamente
+    // Esto asegura que se vean bonitos aunque Django los renderice planos.
+    document.addEventListener('DOMContentLoaded', function() {
+        var inputs = document.querySelectorAll('input, select, textarea');
+        inputs.forEach(function(input) {
+            input.classList.add('form-control');
+        });
+    });
+</script>
+
+{% endblock %}

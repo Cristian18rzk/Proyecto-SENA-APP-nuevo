@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SENA APP - Gestión Académica{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- Reset y Base --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Roboto', sans-serif; 
+            background-color: #f4f7f6; 
+            color: #333; 
+            display: flex; 
+            flex-direction: column; 
+            min-height: 100vh; 
+        }
+        a { text-decoration: none; }
+
+        /* --- Navbar (Adaptada para PC) --- */
+        .navbar {
+            background-color: #000000ff;
+            padding: 20px 50px; 
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand { 
+            display: flex; 
+            align-items: center; 
+            gap: 20px; 
+            font-weight: 700; 
+            font-size: 1.5rem; 
+            color: white;
+        }
+
+        .navbar-brand img { 
+            height: 75px; 
+            width: auto;
+            filter: brightness(0) invert(1); 
+        }
+
+        .navbar-menu {
+            display: flex;
+            gap: 30px;
+        }
+
+        .navbar-menu a { 
+            color: white; 
+            font-size: 1.1rem; 
+            font-weight: 500; 
+            padding: 10px 15px;
+            border-radius: 5px;
+            transition: background-color 0.3s; 
+        }
+        .navbar-menu a:hover { background-color: rgba(255,255,255,0.1); }
+
+        /* --- Hero Banner (Banner Verde) --- */
+        .hero-banner {
+            background-color: #050505ff;
+            color: white;
+            padding: 80px 40px; 
+            text-align: center; 
+        }
+        
+        .hero-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .hero-banner h1 { 
+            font-size: 3rem; 
+            font-weight: 500; 
+            margin-bottom: 15px; 
+        }
+        
+        .hero-subtitle { 
+            font-size: 1.3rem; 
+            margin-bottom: 30px; 
+            font-weight: 300; 
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Botón Blanco */
+        .btn-hero {
+            background-color: white;
+            color: #075412ff;
+            padding: 15px 30px; 
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            display: inline-block;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 0 10px; 
+        }
+
+        .btn-hero:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(6, 71, 9, 0.83);
+        }
+
+        /* --- Contenedor Principal --- */
+        .main-container {
+            padding: 50px;
+            max-width: 1500px; /* Ampliado para acomodar más tarjetas */
+            margin: 0 auto;
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+        }
+
+        /* --- Tarjeta Grande --- */
+        .card {
+            background: white;
+            padding: 40px; 
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            flex: 1 1 300px; /* Flex base ajustado para mejor distribución */
+            max-width: 450px; 
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            border-left: 6px solid #009e49; 
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px); 
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            fill: #009e49;
+        }
+
+        .card h3 { 
+            color: #333; 
+            font-weight: 600; 
+            font-size: 1.5rem; 
+        }
+
+        .card p { 
+            color: #555; 
+            font-size: 1.1rem; 
+            line-height: 1.6; 
+        }
+
+        .stats { 
+            font-weight: 500; 
+            color: #009e49; 
+            font-size: 1.2rem !important;
+            padding-top: 10px;
+            border-top: 1px solid #113b0aff;
+        }
+
+        .btn-card {
+            background-color: #131514ff;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 500;
+            text-align: center;
+            margin-top: 10px;
+            transition: background-color 0.3s;
+            align-self: flex-start; 
+        }
+        .btn-card:hover { background-color: #008037; }
+
+        /* --- Footer --- */
+        .footer {
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            text-align: center;
+            padding: 30px;
+            margin-top: auto;
+            font-size: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="navbar-brand">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/8/83/Sena_Colombia_logo.svg" alt="Logo SENA">
+            <span>SENA APP</span>
+        </div>
+        <nav class="navbar-menu">
+            <a href="/">Inicio</a>
+            <a href="#">Panel Admin</a>
+        </nav>
+    </header>
+
+    <main>
+        {% block content %}
+        
+            <section class="hero-banner">
+                <div class="hero-content">
+                    <h1>Bienvenido a SENA APP</h1>
+                    <p class="hero-subtitle">Sistema de Gestión Académica del Servicio Nacional de Aprendizaje.</p>
+                    <a href="/aprendices" class="btn-hero">Aprendices</a>
+                    <a href="/instructores" class="btn-hero">Instructores</a>
+                    <a href="/programas" class="btn-hero">Programas</a>
+                    <a href="/cursos" class="btn-hero">Cursos</a>
+                </div>
+            </section>
+
+            <section class="main-container" id="panel-principal">
+                
+                <article class="card">
+                    <div class="card-header">
+                        <svg class="card-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                        <h3>Lista de Aprendices</h3>
+                    </div>
+                    <p>Consulta el directorio completo de aprendices registrados actualmente en el sistema de formación.</p>
+                    <p class="stats">Registrados: {{ myaprendices|length|default:"5" }}</p>
+                    <a href="/aprendices" class="btn-card">Ver Aprendices</a>
+                </article>
+
+                <article class="card">
+                    <div class="card-header">
+                        <svg class="card-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z"/></svg>
+                        <h3>Lista de Instructores</h3>
+                    </div>
+                    <p>Gestiona la planta de instructores, consulta especialidades y detalles de contacto del personal docente.</p>
+                    <p class="stats">Registrados: {{ lista_instructores|length|default:"10" }}</p>
+                    <a href="/instructores" class="btn-card">Ver Instructores</a>
+                </article>
+
+                <article class="card">
+                    <div class="card-header">
+                        <svg class="card-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/></svg>
+                        <h3>Programas de Formación</h3>
+                    </div>
+                    <p>Explora la oferta educativa disponible, fichas técnicas y perfiles de egreso de los programas.</p>
+                    <p class="stats">Disponibles: {{ programas|length|default:"5" }}</p>
+                    <a href="/programas" class="btn-card">Ver Programas</a>
+                </article>
+
+                <article class="card">
+                    <div class="card-header">
+                        <svg class="card-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zM7 10h2v7H7zm4-3h2v10h-2zm4 6h2v4h-2z"/></svg>
+                        <h3>Gestión de Cursos</h3>
+                    </div>
+                    <p>Administra las fichas de caracterización, horarios, ambientes y asignación de instructores.</p>
+                    <p class="stats">Activos: {{ cursos|length|default:"2" }}</p>
+                    <a href="/cursos" class="btn-card">Ver Cursos</a>
+                </article>
+
+            </section>
+
+        {% endblock %}
+        </main>
+
+    <footer class="footer">
+        <p>© 2025 SENA APP - Sistema de Gestión Académica</p>
+    </footer>
+
+</body>
+</html>

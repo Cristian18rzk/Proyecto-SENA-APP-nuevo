@@ -1,0 +1,289 @@
+{% extends "master.html" %}
+
+{% block title %}
+  SENA APP - Gestión de Aprendices
+{% endblock %}
+
+{% block content %}
+
+<style>
+    /* --- Contenedor Principal --- */
+    .table-wrapper {
+        background: white;
+        padding: 35px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.08); /* Sombra más suave y difusa */
+        margin: 30px auto;
+        max-width: 1200px; /* Más ancho para que quepan los botones */
+        border-radius: 12px;
+        border: 1px solid #eaeaea;
+    }
+
+    /* --- HEADER Y BOTONES SUPERIORES --- */
+    .page-header {
+        display: flex; justify-content: space-between; align-items: center;
+        margin-bottom: 30px; padding-bottom: 20px;
+        border-bottom: 2px solid #f4f4f4;
+    }
+    .page-title { 
+        color: #1a1a1a; font-weight: 800; font-size: 2rem; margin: 0; 
+        letter-spacing: -0.5px;
+    }
+
+    /* Botones Generales (Volver / Nuevo) */
+    .btn-main {
+        padding: 12px 24px; border-radius: 8px; font-weight: 600;
+        text-decoration: none; color: white; display: inline-flex; align-items: center; gap: 8px;
+        transition: all 0.3s ease; box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        border: none; cursor: pointer;
+    }
+    .btn-back { background: #6c757d; } /* Gris profesional */
+    .btn-back:hover { background: #5a6268; transform: translateY(-2px); }
+    
+    .btn-new { background: #00324D; } /* Azul SENA */
+    .btn-new:hover { background: #00446b; transform: translateY(-2px); box-shadow: 0 6px 12px rgba(0,50,77,0.3); }
+
+
+    /* --- BUSCADOR --- */
+    .search-container { position: relative; margin-bottom: 25px; }
+    .search-input {
+        width: 100%; padding: 15px 20px 15px 50px;
+        border: 2px solid #e9ecef; border-radius: 8px;
+        font-size: 1rem; color: #495057; background: #f8f9fa;
+        transition: border-color 0.3s, background 0.3s;
+    }
+    .search-input:focus { 
+        border-color: #39a900; background: #fff; outline: none; 
+        box-shadow: 0 0 0 4px rgba(57, 169, 0, 0.1);
+    }
+    .search-icon { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: #adb5bd; font-size: 1.2rem; }
+
+
+    /* --- TABLA ROBUSTA --- */
+    .sena-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+    
+    .sena-table th {
+        background-color: #2c2c2c; color: white;
+        padding: 18px 20px; text-align: left; font-weight: 600;
+        text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.5px;
+    }
+    .sena-table th:first-child { border-top-left-radius: 10px; }
+    .sena-table th:last-child { border-top-right-radius: 10px; }
+
+    .sena-table td {
+        padding: 20px; vertical-align: middle;
+        border-bottom: 1px solid #f0f0f0;
+        background: white;
+    }
+    .sena-table tr:last-child td { border-bottom: none; }
+    .sena-table tr:hover td { background-color: #fcfcfc; }
+
+    /* Estilos de perfil */
+    .user-profile { display: flex; align-items: center; gap: 15px; }
+    .avatar-square {
+        width: 50px; height: 50px; background: #39a900; color: white;
+        border-radius: 8px; display: flex; align-items: center; justify-content: center;
+        font-weight: 700; font-size: 1.2rem;
+    }
+    .user-name { font-weight: 700; color: #2d3436; font-size: 1.1rem; display: block; }
+    .user-sub { font-size: 0.9rem; color: #636e72; display: block; margin-top: 3px; }
+
+
+    /* --- NUEVOS BOTONES DE ACCIÓN (Texto + Icono) --- */
+    .actions-cell {
+        display: flex; gap: 10px; justify-content: flex-end;
+    }
+
+    .btn-action {
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px; /* Espacio entre icono y texto */
+        border: none;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+        text-transform: uppercase;
+    }
+
+    /* 1. Ver Detalles (Verde SENA) */
+    .btn-view {
+        background-color: #39a900; 
+        color: white;
+    }
+    .btn-view:hover { background-color: #2e8b00; transform: translateY(-2px); box-shadow: 0 4px 8px rgba(57,169,0,0.3); }
+
+    /* 2. Editar (Azul Oscuro/Indigo) */
+    .btn-edit {
+        background-color: #00324D;
+        color: white;
+    }
+    .btn-edit:hover { background-color: #002236; transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,50,77,0.3); }
+
+    /* 3. Eliminar (Rojo Alerta) */
+    .btn-delete {
+        background-color: #e74c3c;
+        color: white;
+    }
+    .btn-delete:hover { background-color: #c0392b; transform: translateY(-2px); box-shadow: 0 4px 8px rgba(231,76,60,0.3); }
+
+
+    /* --- MODAL (Estilo mejorado) --- */
+    .modal-overlay {
+        display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0,0,0,0.7); backdrop-filter: blur(2px); z-index: 2000;
+        justify-content: center; align-items: center;
+    }
+    .modal-card {
+        background: white; width: 100%; max-width: 450px; border-radius: 12px;
+        overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        transform: scale(0.9); animation: popIn 0.3s forwards;
+    }
+    .modal-header-color {
+        background: linear-gradient(135deg, #39a900, #2e8b00);
+        padding: 20px; text-align: center; color: white;
+    }
+    .modal-avatar-large {
+        width: 90px; height: 90px; background: white; border-radius: 50%;
+        color: #39a900; font-size: 2.5rem; font-weight: bold;
+        display: flex; justify-content: center; align-items: center;
+        margin: 0 auto 10px; border: 4px solid rgba(255,255,255,0.3);
+    }
+    .modal-body { padding: 30px; }
+    .info-row { 
+        display: flex; justify-content: space-between; padding: 12px 0; 
+        border-bottom: 1px solid #eee; 
+    }
+    .info-row label { font-weight: 600; color: #555; }
+    .info-row span { font-weight: 500; color: #000; }
+    .btn-close-modal {
+        width: 100%; padding: 15px; background: #f1f1f1; border: none;
+        font-weight: bold; color: #333; cursor: pointer; transition: 0.2s;
+    }
+    .btn-close-modal:hover { background: #e0e0e0; }
+
+    @keyframes popIn { to { transform: scale(1); } }
+
+</style>
+
+<div style="padding: 40px 20px; background-color: #eaeff2; min-height: 100vh;">
+    
+    <div class="table-wrapper">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Directorio de Aprendices</h1>
+                <p style="color: #666; margin-top: 5px;">Gestión académica y control de usuarios</p>
+            </div>
+            
+            <div>
+                <a href="/" class="btn-main btn-back">
+                    <i class="bi bi-arrow-left"></i> Volver
+                </a>
+                <a href="{% url 'aprendices:agregar_aprendiz' %}" class="btn-main btn-new">
+                    <i class="bi bi-person-plus-fill"></i> Nuevo Aprendiz
+                </a>
+            </div>
+        </div>
+
+        <div class="search-container">
+            <span class="search-icon"><i class="bi bi-search"></i></span>
+            <input type="text" id="searchInput" class="search-input" placeholder="Buscar por nombre, documento o ficha...">
+        </div>
+
+        <div style="overflow-x: auto;">
+            <table class="sena-table" id="aprendicesTable">
+                <thead>
+                    <tr>
+                        <th>Información del Aprendiz</th>
+                        <th style="text-align: right; width: 350px;">Gestión</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for x in myaprendices %}
+                    <tr>
+                        <td>
+                            <div class="user-profile">
+                                <div class="avatar-square">{{ x.nombre|slice:":1" }}</div>
+                                <div>
+                                    <span class="user-name">{{ x.nombre }} {{ x.apellido }}</span>
+                                    <span class="user-sub">{{ x.programa }}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="actions-cell">
+                                <button class="btn-action btn-view" onclick="openModal('modal-{{ x.id }}')">
+                                    <i class="bi bi-eye-fill"></i> Detalles
+                                </button>
+
+                                <a href="{% url 'aprendices:editar_aprendiz' x.id %}" class="btn-action btn-edit">
+                                    <i class="bi bi-pencil-square"></i> Editar
+                                </a>
+
+                                <a href="{% url 'aprendices:eliminar_aprendiz' x.id %}" 
+                                   class="btn-action btn-delete"
+                                   onclick="return confirm('ATENCIÓN:\n\n¿Vas a eliminar a {{ x.nombre }} {{ x.apellido }}?\nEsta acción es irreversible.')">
+                                    <i class="bi bi-trash-fill"></i> Eliminar
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <div id="modal-{{ x.id }}" class="modal-overlay" onclick="if(event.target === this) closeModal('modal-{{ x.id }}')">
+                        <div class="modal-card">
+                            <div class="modal-header-color">
+                                <div class="modal-avatar-large">{{ x.nombre|slice:":1" }}</div>
+                                <h2 style="margin:0; font-size:1.5rem;">{{ x.nombre }} {{ x.apellido }}</h2>
+                                <span style="opacity:0.9;">Aprendiz SENA</span>
+                            </div>
+                            <div class="modal-body">
+                                <div class="info-row"><label>Documento:</label> <span>{{ x.documento_identidad }}</span></div>
+                                <div class="info-row"><label>Programa:</label> <span style="color:#39a900; font-weight:bold;">{{ x.programa }}</span></div>
+                                <div class="info-row"><label>Teléfono:</label> <span>{{ x.telefono|default:"--" }}</span></div>
+                                <div class="info-row"><label>Ciudad:</label> <span>{{ x.ciudad|default:"--" }}</span></div>
+                                <div class="info-row"><label>Email:</label> <span>{{ x.email|default:"--" }}</span></div>
+                            </div>
+                            <button class="btn-close-modal" onclick="closeModal('modal-{{ x.id }}')">CERRAR VENTANA</button>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <tr>
+                        <td colspan="2" style="text-align: center; padding: 50px;">
+                            <i class="bi bi-inbox" style="font-size: 3rem; color: #ccc;"></i>
+                            <p style="color: #666; margin-top: 10px;">No se encontraron registros.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Lógica del Modal
+    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+    
+    // Lógica del Buscador
+    document.addEventListener('DOMContentLoaded', function() {
+        const input = document.getElementById('searchInput');
+        const table = document.getElementById('aprendicesTable');
+        const rows = table.getElementsByTagName('tr');
+        input.addEventListener('keyup', function() {
+            const filter = input.value.toLowerCase();
+            for (let i = 1; i < rows.length; i++) { // Start at 1 to skip header
+                const row = rows[i];
+                const cells = row.getElementsByTagName('td');
+                if (cells.length > 0) {
+                    const txt = row.innerText.toLowerCase();
+                    row.style.display = txt.indexOf(filter) > -1 ? '' : 'none';
+                }
+            }
+        });
+    });
+</script>
+
+{% endblock %}

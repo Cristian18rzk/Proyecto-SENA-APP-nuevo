@@ -1,0 +1,15 @@
+{% extends "master.html" %}
+
+{% block title %}
+  SENA APP - Lista de myinstructores
+{% endblock %}
+
+{% block content %}
+<h1>{{ my.nombre }} {{ myinstructor.apellido }}</h1>
+
+<p>Teléfono {{ myinstructor.telefono}}</p>
+<p>Email {{ myinstructor.email}}</p>
+<p>Fecha de registro {{ myinstructor.fecha_registro}}</p>
+
+<p>Back to <a href="/cursos">/cursos</a></p>
+{% endblock %}

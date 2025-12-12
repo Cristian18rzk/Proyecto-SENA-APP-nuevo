@@ -1,0 +1,320 @@
+{% extends "master.html" %}
+
+{% block title %}
+  SENA APP - Directorio Gráfico
+{% endblock %}
+
+{% block content %}
+
+<style>
+    /* --- CONFIGURACIÓN GENERAL --- */
+    :root {
+        --sena-green: #39a900;
+        --sena-dark: #236c00;
+        --sena-blue: #00324D;
+        --danger-red: #dc3545;
+        --bg-color: #f4f7f6;
+        --text-dark: #2c3e50;
+    }
+
+    body {
+        background-color: var(--bg-color);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* --- ENCABEZADO --- */
+    .header-section {
+        display: flex; flex-direction: column; align-items: center;
+        padding: 40px 20px; background: white; margin-bottom: 30px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.05); position: relative;
+    }
+
+    .page-title {
+        color: var(--text-dark); font-weight: 800; font-size: 2rem;
+        margin-bottom: 20px; text-transform: uppercase; letter-spacing: 1px;
+        position: relative; text-align: center;
+    }
+    .page-title::after {
+        content: ''; display: block; width: 60px; height: 4px;
+        background: var(--sena-green); margin: 10px auto 0; border-radius: 2px;
+    }
+
+    /* BOTONES DE NAVEGACIÓN (Volver / Agregar) */
+    .nav-btn {
+        position: absolute; top: 30px;
+        display: flex; align-items: center; gap: 8px;
+        text-decoration: none; font-weight: 700;
+        border-radius: 50px; padding: 10px 25px;
+        transition: all 0.3s ease;
+    }
+
+    .back-btn {
+        left: 30px;
+        background: transparent; color: var(--sena-green);
+        border: 2px solid var(--sena-green);
+    }
+    .back-btn:hover { background: var(--sena-green); color: white; transform: translateX(-5px); }
+
+    .add-btn {
+        right: 30px;
+        background: var(--sena-blue); color: white; border: none;
+        box-shadow: 0 4px 10px rgba(0, 50, 77, 0.2);
+    }
+    .add-btn:hover { 
+        background: #004e75; transform: translateY(-3px); 
+        box-shadow: 0 6px 15px rgba(0, 50, 77, 0.3);
+    }
+
+    /* BUSCADOR */
+    .search-wrapper { width: 100%; max-width: 600px; position: relative; }
+    .search-input {
+        width: 100%; padding: 15px 25px; padding-left: 55px;
+        border-radius: 50px; border: 2px solid #e0e0e0; font-size: 1.1rem;
+        transition: all 0.3s; box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+    }
+    .search-input:focus {
+        border-color: var(--sena-green); outline: none;
+        box-shadow: 0 5px 20px rgba(57, 169, 0, 0.2);
+    }
+    .search-icon { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); font-size: 1.2rem; color: #999; }
+
+    /* --- GRID DE TARJETAS --- */
+    .cards-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); /* Un poco más anchas para que quepan los botones */
+        gap: 30px;
+        padding: 0 30px 50px 30px;
+        max-width: 1400px; margin: 0 auto;
+    }
+
+    .instructor-card {
+        background: white; border-radius: 20px; overflow: hidden;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        position: relative; border-top: 5px solid var(--sena-green);
+        display: flex; flex-direction: column; align-items: center;
+        padding-bottom: 25px; /* Más espacio abajo */
+    }
+    .instructor-card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+
+    .card-header-bg {
+        width: 100%; height: 80px; position: absolute; top: 0; left: 0; z-index: 0;
+        background: linear-gradient(180deg, rgba(57,169,0,0.1) 0%, rgba(255,255,255,0) 100%);
+    }
+
+    .card-avatar {
+        width: 90px; height: 90px; background: var(--sena-green); color: white;
+        border-radius: 50%; display: flex; justify-content: center; align-items: center;
+        font-size: 2.2rem; font-weight: 700; margin-top: 30px; z-index: 1;
+        border: 4px solid white; box-shadow: 0 5px 15px rgba(57,169,0,0.3);
+    }
+
+    .card-info { text-align: center; padding: 15px 20px; z-index: 1; flex-grow: 1; }
+    .card-name { font-size: 1.2rem; font-weight: 700; color: #000; margin-bottom: 5px; }
+    .card-program {
+        font-size: 0.9rem; color: #666; font-weight: 500;
+        background: #f0f0f0; padding: 4px 12px; border-radius: 15px; display: inline-block;
+    }
+
+    /* --- CAMBIO: BOTONES CON TEXTO --- */
+    .card-actions {
+        padding: 10px 20px;
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap; /* Permite que bajen si no caben */
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .btn-action {
+        /* Quitamos el estilo circular */
+        width: auto;
+        height: auto;
+        border-radius: 6px; /* Bordes ligeramente redondeados */
+        padding: 8px 12px;
+        
+        display: inline-flex;
+        align-items: center;
+        gap: 6px; /* Espacio entre icono y texto */
+        
+        border: none;
+        color: white;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.2s;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        text-transform: uppercase;
+        flex: 1; /* Para que intenten ocupar el mismo ancho */
+        justify-content: center;
+        min-width: 80px; /* Ancho mínimo para que no se aplasten */
+    }
+
+    .btn-action:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.15); }
+
+    /* Colores Específicos */
+    .btn-view { background-color: var(--sena-green); }
+    .btn-view:hover { background-color: var(--sena-dark); }
+
+    .btn-edit { background-color: var(--sena-blue); }
+    .btn-edit:hover { background-color: #002236; }
+
+    .btn-delete { background-color: var(--danger-red); }
+    .btn-delete:hover { background-color: #bd2130; }
+
+
+    /* --- MODAL (Hoja de Vida) --- */
+    .modal-overlay {
+        display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background-color: rgba(0,0,0,0.7); backdrop-filter: blur(5px); z-index: 2000;
+        justify-content: center; align-items: center; animation: fadeIn 0.3s;
+    }
+    .hv-card {
+        background: white; width: 90%; max-width: 450px; overflow: visible;
+        border-radius: 20px; animation: zoomIn 0.3s; position: relative; margin-top: 30px;
+    }
+    .hv-top { background: #000; height: 100px; position: relative; border-radius: 20px 20px 0 0; }
+    .hv-top::after {
+        content: ''; position: absolute; bottom: -1px; left: 0; width: 100%; height: 20px;
+        background: white; border-radius: 20px 20px 0 0;
+    }
+    .hv-pic-wrapper { position: absolute; top: -50px; left: 50%; transform: translateX(-50%); z-index: 10; }
+    .hv-pic {
+        width: 110px; height: 110px; background: var(--sena-green); border: 6px solid white;
+        border-radius: 50%; display: flex; justify-content: center; align-items: center;
+        color: white; font-size: 2.5rem; font-weight: bold; box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    .hv-content { padding: 60px 30px 30px 30px; text-align: center; border-radius: 0 0 20px 20px; }
+    .hv-title { font-size: 1.5rem; font-weight: 800; color: #000; }
+    .hv-subtitle { color: var(--sena-green); font-weight: 600; margin-bottom: 20px; }
+    .hv-list { text-align: left; margin-bottom: 25px; }
+    .hv-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px dashed #ddd; font-size: 0.95rem; }
+    .close-modal-btn {
+        width: 100%; padding: 15px; background: #f4f4f4; border: none; color: #333;
+        font-weight: 700; cursor: pointer; transition: 0.2s; border-radius: 0 0 20px 20px;
+    }
+    .close-modal-btn:hover { background: #e0e0e0; }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes zoomIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .no-results { grid-column: 1 / -1; text-align: center; padding: 40px; color: #888; display: none; }
+</style>
+
+<div class="header-section">
+    <a href="/" class="nav-btn back-btn">
+        <span>&#10094;</span> Volver
+    </a>
+
+    <a href="{% url 'instructores:crear_instructor' %}" class="nav-btn add-btn">
+        <i class="bi bi-plus-lg"></i> Nuevo Instructor
+    </a>
+
+    <h1 class="page-title">Directorio de Instructores</h1>
+    
+    <div class="search-wrapper">
+        <span class="search-icon">&#128269;</span>
+        <input type="text" id="searchInput" class="search-input" placeholder="Buscar por nombre o programa...">
+    </div>
+</div>
+
+<div class="cards-container" id="cardsContainer">
+    
+    {% for x in lista_instructores %}
+    <div class="instructor-card" data-name="{{ x.nombre }} {{ x.apellido }}" data-program="{{ x.programa }}">
+        <div class="card-header-bg"></div>
+        <div class="card-avatar">{{ x.nombre|slice:":1" }}</div>
+        
+        <div class="card-info">
+            <div class="card-name">{{ x.nombre }} {{ x.apellido }}</div>
+            <div class="card-program">{{ x.programa }}</div>
+        </div>
+
+        <div class="card-actions">
+            <button class="btn-action btn-view" onclick="openModal('modal-{{ x.id }}')">
+                <i class="bi bi-eye-fill"></i> Detalles
+            </button>
+            
+            <a href="{% url 'instructores:editar_instructor' x.id %}" class="btn-action btn-edit">
+                <i class="bi bi-pencil-fill"></i> Editar
+            </a>
+            
+            <a href="{% url 'instructores:eliminar_instructor' x.id %}" class="btn-action btn-delete">
+                <i class="bi bi-trash-fill"></i> Eliminar
+            </a>
+        </div>
+    </div>
+
+    <div id="modal-{{ x.id }}" class="modal-overlay" onclick="if(event.target === this) closeModal('modal-{{ x.id }}')">
+        <div class="hv-card">
+            <div class="hv-top">
+                <div class="hv-pic-wrapper">
+                    <div class="hv-pic">{{ x.nombre|slice:":1" }}</div>
+                </div>
+            </div>
+            <div class="hv-content">
+                <div class="hv-title">{{ x.nombre }} {{ x.apellido }}</div>
+                <div class="hv-subtitle">Instructor SENA</div>
+                
+                <div class="hv-list">
+                    <div class="hv-item"><strong>Documento:</strong> <span>{{ x.documento_identidad }}</span></div>
+                    <div class="hv-item"><strong>Programa:</strong> <span>{{ x.programa }}</span></div>
+                    <div class="hv-item"><strong>Teléfono:</strong> <span>{{ x.telefono|default:"N/A" }}</span></div>
+                    <div class="hv-item"><strong>Email:</strong> <span>{{ x.email|default:"N/A" }}</span></div>
+                    <div class="hv-item"><strong>Ciudad:</strong> <span>{{ x.ciudad|default:"-" }}</span></div>
+                </div>
+            </div>
+            <button class="close-modal-btn" onclick="closeModal('modal-{{ x.id }}')">CERRAR FICHA</button>
+        </div>
+    </div>
+    {% endfor %}
+
+    <div id="noResults" class="no-results">
+        No se encontraron instructores con ese nombre.
+    </div>
+
+</div>
+
+<script>
+    function openModal(id) {
+        document.getElementById(id).style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closeModal(id) {
+        document.getElementById(id).style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const input = document.getElementById('searchInput');
+        const container = document.getElementById('cardsContainer');
+        const cards = container.getElementsByClassName('instructor-card');
+        const noResults = document.getElementById('noResults');
+
+        input.addEventListener('keyup', function() {
+            const filter = input.value.toLowerCase();
+            let visibleCount = 0;
+
+            Array.from(cards).forEach(function(card) {
+                const name = card.getAttribute('data-name').toLowerCase();
+                const program = card.getAttribute('data-program').toLowerCase();
+                
+                if (name.includes(filter) || program.includes(filter)) {
+                    card.style.display = "flex";
+                    visibleCount++;
+                } else {
+                    card.style.display = "none";
+                }
+            });
+
+            if (visibleCount === 0) {
+                noResults.style.display = 'block';
+            } else {
+                noResults.style.display = 'none';
+            }
+        });
+    });
+</script>
+
+{% endblock %}

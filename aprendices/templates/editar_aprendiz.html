@@ -1,0 +1,194 @@
+{% extends 'master.html' %}
+
+{% block title %}Editar Aprendiz - SENA APP{% endblock %}
+
+{% block content %}
+
+<style>
+    /* --- Contenedor Principal --- */
+    .form-card {
+        background: white;
+        padding: 40px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        margin: 30px auto;
+        max-width: 900px;
+        border-radius: 12px;
+        border: 1px solid #eaeaea;
+    }
+
+    /* --- Encabezado --- */
+    .form-header {
+        margin-bottom: 30px;
+        border-bottom: 2px solid #f0f0f0;
+        padding-bottom: 20px;
+        display: flex; align-items: center; justify-content: space-between;
+    }
+    .form-title {
+        font-size: 1.8rem; font-weight: 800; color: #1a1a1a; margin: 0;
+        letter-spacing: -0.5px;
+    }
+    .form-subtitle { color: #666; font-size: 0.9rem; margin-top: 5px; }
+
+    /* --- Títulos de Sección (Estilo Azul para Editar) --- */
+    .form-section-title {
+        font-size: 1rem; color: #00324D; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.5px;
+        margin-bottom: 20px; margin-top: 10px;
+        border-left: 5px solid #00324D; /* Azul SENA */
+        padding-left: 15px;
+        background-color: #f4f8fb; 
+        padding-top: 10px; padding-bottom: 10px;
+        border-radius: 0 4px 4px 0;
+    }
+
+    /* --- Grid Layout --- */
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    .full-width { grid-column: span 2; }
+
+    /* --- Inputs --- */
+    .form-group { display: flex; flex-direction: column; margin-bottom: 5px; }
+    
+    .form-label {
+        font-weight: 600; color: #444; margin-bottom: 8px; font-size: 0.9rem;
+    }
+
+    .form-control {
+        padding: 12px 15px; border: 2px solid #e9ecef; border-radius: 8px;
+        font-size: 1rem; color: #333; background-color: #f8f9fa;
+        transition: all 0.3s ease; width: 100%; box-sizing: border-box;
+    }
+    .form-control:focus {
+        border-color: #00324D;
+        background-color: white; outline: none;
+        box-shadow: 0 0 0 4px rgba(0, 50, 77, 0.1);
+    }
+
+    /* --- Botones --- */
+    .btn-row {
+        display: flex; justify-content: flex-end; gap: 15px;
+        margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee;
+    }
+    .btn-custom {
+        padding: 12px 30px; border-radius: 8px; font-weight: 700; cursor: pointer;
+        text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+        border: none; transition: transform 0.2s; text-transform: uppercase; font-size: 0.9rem;
+    }
+    
+    /* Botón Actualizar (Azul Oscuro en lugar de amarillo warning) */
+    .btn-update { background-color: #00324D; color: white; box-shadow: 0 4px 6px rgba(0,50,77,0.2); }
+    .btn-update:hover { background-color: #00446b; transform: translateY(-2px); }
+
+    .btn-cancel { background-color: #e9ecef; color: #555; }
+    .btn-cancel:hover { background-color: #dde0e3; color: #333; }
+
+    /* Mensajes de error discretos */
+    .error-text { color: #dc3545; font-size: 0.8rem; margin-top: 3px; }
+</style>
+
+<div style="padding: 40px 20px; background-color: #eaeff2; min-height: 100vh;">
+
+    <div class="form-card">
+        <div class="form-header">
+            <div>
+                <h1 class="form-title">Editar Aprendiz</h1>
+                <p class="form-subtitle">Actualice los datos del aprendiz en el sistema.</p>
+            </div>
+            <div style="font-size: 2.5rem; color: #00324D; opacity: 0.8;">
+                <i class="bi bi-pencil-square"></i>
+            </div>
+        </div>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            <div class="form-section-title">Información Personal</div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">{{ form.documento_identidad.label }} *</label>
+                    {{ form.documento_identidad }}
+                    {% if form.documento_identidad.errors %}
+                        <div class="error-text">{{ form.documento_identidad.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">{{ form.nombre.label }} *</label>
+                    {{ form.nombre }}
+                    {% if form.nombre.errors %}
+                        <div class="error-text">{{ form.nombre.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">{{ form.apellido.label }} *</label>
+                    {{ form.apellido }}
+                    {% if form.apellido.errors %}
+                        <div class="error-text">{{ form.apellido.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">{{ form.fecha_nacimiento.label }} *</label>
+                    {{ form.fecha_nacimiento }}
+                    {% if form.fecha_nacimiento.errors %}
+                        <div class="error-text">{{ form.fecha_nacimiento.errors.0 }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-section-title">Datos de Contacto</div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">{{ form.telefono.label }}</label>
+                    {{ form.telefono }}
+                    {% if form.telefono.errors %}
+                        <div class="error-text">{{ form.telefono.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">{{ form.email.label }}</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                        <div class="error-text">{{ form.email.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group full-width">
+                    <label class="form-label">{{ form.ciudad.label }}</label>
+                    {{ form.ciudad }}
+                    {% if form.ciudad.errors %}
+                        <div class="error-text">{{ form.ciudad.errors.0 }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="btn-row">
+                <a href="{% url 'aprendices:aprendices' %}" class="btn-custom btn-cancel">
+                    <i class="bi bi-x-circle"></i> Cancelar
+                </a>
+                <button type="submit" class="btn-custom btn-update">
+                    <i class="bi bi-save"></i> Guardar Cambios
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var inputs = document.querySelectorAll('input, select, textarea');
+        inputs.forEach(function(input) {
+            input.classList.add('form-control');
+        });
+    });
+</script>
+
+{% endblock %}

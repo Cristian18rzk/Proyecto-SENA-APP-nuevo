@@ -1,0 +1,16 @@
+{% extends "master.html" %}
+
+{% block title %}
+  Details about {{ myaprendices.nombre }} {{ myaprendices.apellido }}
+{% endblock %}
+
+
+{% block content %}
+  <h1>{{ myaprendices.apellido }} {{ myaprendices.apellido }}</h1>
+  
+  <p>Phone {{ myaprendices.telefono}}</p>
+  <p>Member since: {{ myaprendices.email }}</p>
+  
+  <p>Back to <a href="/aprendices">/aprendices</a></p>
+  
+{% endblock %}
